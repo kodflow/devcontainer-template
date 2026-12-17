@@ -140,7 +140,7 @@ run_test() {
 | Container | Docker (via feature), kubectl, Helm |
 | Network | ping, dig, nmap, traceroute, mtr, tcpdump, netcat, whois, iperf3, net-tools |
 | VPN | OpenVPN, WireGuard, StrongSwan (IPsec), PPTP |
-| Code Quality | ShellCheck, CodeRabbit, Qodo, RTK |
+| Code Quality | ShellCheck, CodeRabbit, RTK |
 | Shell | Zsh (default `$SHELL`) + Oh My Zsh + Powerlevel10k |
 
 ## Shell Startup Optimization (v3)
@@ -223,7 +223,7 @@ Skills come from the marketplace, not from a commands/ directory in the image. P
 
 | Plugin | Skills |
 |--------|--------|
-| `kodflow-workflow` | `/challenge`, `/feature`, `/fix`, `/git`, `/plan`, `/project`, `/refine`, `/search`, `/warmup` |
+| `kodflow-workflow` | `/challenge`, `/feature`, `/fix`, `/plan`, `/project`, `/refine`, `/search`, `/warmup` |
 | `kodflow-review` | `/adr`, `/comment`, `/debug`, `/learn`, `/lint`, `/review` |
 | `kodflow-devops` | `/audit`, `/infra`, `/ktn`, `/update` |
 | `kodflow-specialists` | 29 language/OS/devops agents (no skills) |

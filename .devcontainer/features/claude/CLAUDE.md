@@ -16,7 +16,7 @@ curl -sL https://raw.githubusercontent.com/kodflow/devcontainer-template/main/.d
 | Component | Description |
 |-----------|-------------|
 | Claude CLI | AI coding assistant |
-| Commands | /git, /search, /prompt |
+| Commands | /search, /prompt |
 | Hooks | format, lint, security, test |
 | status-line | Git branch/status display |
 
@@ -32,6 +32,9 @@ This feature leverages Claude's native capabilities:
 
 Settings are stored in `~/.claude/settings.json`.
 MCP servers configured in `mcp.json` (generated at runtime from `mcp.json.tpl` + feature fragments in `/etc/mcp/features/`).
+`mcp.json.tmpl` here is a template only. `.gitignore` makes git ignore
+`mcp.json` and `.mcp.json` by default, because the rendered config can carry
+tokens: never force-add (`git add -f`) a rendered one.
 
 ## See Also
 
