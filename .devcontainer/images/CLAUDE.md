@@ -140,7 +140,7 @@ run_test() {
 | Container | Docker (via feature), kubectl, Helm |
 | Network | ping, dig, nmap, traceroute, mtr, tcpdump, netcat, whois, iperf3, net-tools |
 | VPN | OpenVPN, WireGuard, StrongSwan (IPsec), PPTP |
-| Code Quality | ShellCheck, CodeRabbit, Qodo, RTK |
+| Code Quality | ShellCheck, CodeRabbit, RTK |
 | Shell | Zsh (default `$SHELL`) + Oh My Zsh + Powerlevel10k |
 
 ## Shell Startup Optimization (v3)
@@ -158,6 +158,29 @@ run_test() {
 
 Tool binaries (`node`, `python`, `ruby`, `java`) work immediately via Phase 1 PATH/shims.
 Management commands (`nvm use`, `pyenv install`) trigger lazy-load on first call.
+
+## Corporate root CAs
+
+`hooks/lifecycle/postCreate.sh::step_extra_ca_certs` installs any `*.crt`/`*.pem`
+found in `/workspace/.devcontainer/certs` (override: `EXTRA_CA_CERTS_DIR`) into
+`/usr/local/share/ca-certificates/devcontainer-extra/` — its own subdirectory,
+wiped and repopulated on each run so a deleted certificate stops being trusted —
+then runs `update-ca-certificates --fresh`.
+
+**`NODE_EXTRA_CA_CERTS` is set in `docker-compose.yml`, not by that step.** Node
+ships its own CA bundle and ignores the system store, so npm and every Node-based
+MCP server below keep failing TLS against a private PKI even after
+`update-ca-certificates` succeeds — and `/etc/profile.d` would not help, because
+those servers inherit the compose environment rather than a login shell's.
+
+The directory lives under the already-mounted workspace — no extra bind mount,
+no host path assumed — and is gitignored both here and container-wide via
+`step_git_global_ignore`, so certificates stay out of this public repo and out of
+consumer projects by default (a default, not a safeguard: `git add -f` overrides
+it and an already-tracked certificate stays tracked). Absent or empty directory:
+silent no-op. `docker pull` is out of scope (the daemon runs on the host). Full
+rationale and the `GIT_SSL_NO_VERIFY` comparison in
+[.devcontainer/CLAUDE.md](/workspace/.devcontainer/CLAUDE.md).
 
 ## MCP Servers (Runtime)
 
@@ -200,7 +223,7 @@ Skills come from the marketplace, not from a commands/ directory in the image. P
 
 | Plugin | Skills |
 |--------|--------|
-| `kodflow-workflow` | `/challenge`, `/feature`, `/fix`, `/git`, `/plan`, `/project`, `/refine`, `/search`, `/warmup` |
+| `kodflow-workflow` | `/challenge`, `/feature`, `/fix`, `/plan`, `/project`, `/refine`, `/search`, `/warmup` |
 | `kodflow-review` | `/adr`, `/comment`, `/debug`, `/learn`, `/lint`, `/review` |
 | `kodflow-devops` | `/audit`, `/infra`, `/ktn`, `/update` |
 | `kodflow-specialists` | 29 language/OS/devops agents (no skills) |
