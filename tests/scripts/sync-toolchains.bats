@@ -60,9 +60,9 @@ teardown() {
 }
 
 @test "sync_go returns non-zero when critical tools are missing" {
-    # CodeRabbit critical + Qodo bug: failure to install a critical tool
+    # CodeRabbit critical bug: failure to install a critical tool
     # must NOT update the toolchain-version marker, otherwise every future
-    # onCreate skips the sync entirely (Qodo, CodeRabbit, #330).
+    # onCreate skips the sync entirely (CodeRabbit, #330).
     grep -q 'local failed=0' "$SYNC_SH"
     grep -q 'failed=1' "$SYNC_SH"
     grep -qE 'return "?\$failed"?' "$SYNC_SH"

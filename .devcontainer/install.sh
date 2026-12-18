@@ -490,7 +490,7 @@ download_docs() {
         # guardrails users depend on, and silently shipping zero of them
         # because the GitHub API or jq returned nothing defeats the whole
         # reason this branch exists. The list MUST be kept in sync with
-        # .devcontainer/images/.claude/docs/learned/*.md (CodeRabbit/Qodo, #332).
+        # .devcontainer/images/.claude/docs/learned/*.md (CodeRabbit, #332).
         local learned_fallback=(
             "agent-git-stash-destruction.md"
             "super-claude-auto-mode-fallback.md"
