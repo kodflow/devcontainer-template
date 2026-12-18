@@ -275,7 +275,7 @@ step_gpg_signing() {
                 # Pub-only: declare intent but don't enable signing yet.
                 # Unset BOTH signing flags symmetrically so a previous run that
                 # set tag.forceSignAnnotated doesn't keep failing tag creation.
-                # Qodo #368 review.
+                # review of PR #368.
                 git config --global --unset commit.gpgsign 2>/dev/null || true
                 git config --global --unset tag.forceSignAnnotated 2>/dev/null || true
                 log_info "Signing key $intent_key present (pub only) — import the secret half to enable commit.gpgsign"
@@ -320,7 +320,7 @@ step_gpg_signing() {
     else
         # Mode 3 no-match: clear any stale signing flags from a previous run
         # so git doesn't keep failing commit/tag operations. Symmetric with
-        # the no-keys and intent-key-missing paths. Qodo #368 review.
+        # the no-keys and intent-key-missing paths. Review of PR #368.
         git config --global --unset commit.gpgsign 2>/dev/null || true
         git config --global --unset tag.forceSignAnnotated 2>/dev/null || true
         log_info "No GPG key found for email '$git_email' — declare GPG_SIGNINGKEY in $env_file, then rerun /etc/devcontainer-hooks/lifecycle/postCreate.sh (postCreateCommand runs only once)"
@@ -574,7 +574,7 @@ sdk() {
 #
 # Stored as a bash ARRAY so the multi-token "--permission-mode auto" form
 # expands to two argv entries without unquoted word-splitting (shellcheck
-# SC2086, Qodo finding on PR #332). Use "${_CLAUDE_PERM_FLAG[@]}" at call sites.
+# SC2086, finding in review of PR #332). Use "${_CLAUDE_PERM_FLAG[@]}" at call sites.
 # See: ~/.claude/docs/learned/super-claude-auto-mode-fallback.md
 if claude --help 2>&1 | grep -q -- '--permission-mode'; then
     _CLAUDE_PERM_FLAG=(--permission-mode auto)

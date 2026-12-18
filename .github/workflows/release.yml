@@ -65,7 +65,7 @@ jobs:
           # can produce TWO release.yml runs (push paths + workflow_run
           # after Build Docker Images), and `gh release create $TAG`
           # would fail on the second run because the tag already exists.
-          # Identified by Qodo on PR #333.
+          # Identified in review of PR #333.
           gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
 
           # Delete the legacy "latest" tag too (back-compat with the

@@ -98,7 +98,7 @@ _sync_apply_deletions() {
     #   .previous_hashes (the builder drops them from .files when the file
     #   is no longer present in the source tree). Without including
     #   previous_hashes in the candidate set, v2 consumers would never
-    #   reclaim disk space for upstream-removed paths. Qodo #368 review.
+    #   reclaim disk space for upstream-removed paths. Review of PR #368.
     while IFS= read -r rel; do
         [ -n "$rel" ] || continue
         src_path="$src/$rel"

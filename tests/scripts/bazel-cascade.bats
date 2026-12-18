@@ -107,7 +107,7 @@ run_quality() {
     stub_cmd bazel
     # Isolate PATH to the stub dir only — CI runners have a system bazelisk
     # that would otherwise shadow the absent-bazelisk semantics this test
-    # exercises (CodeRabbit/Qodo finding on PR #353).
+    # exercises (CodeRabbit finding on PR #353).
     PATH="$BIN" run bazel_bin
     [ "$status" -eq 0 ]
     [ "$output" = "bazel" ]
@@ -200,7 +200,7 @@ EOF
 @test "pre-commit-quality maps root-level Go file to //... (NOT //./...)" {
     # Regression guard: dirname of a root-level file is `.`; the Bazel branch
     # must use bazel_label_for_dir so it canonicalises to //... rather than
-    # the broken //./... pattern (Qodo finding on PR #353).
+    # the broken //./... pattern (finding in review of PR #353).
     : > "$REPO/MODULE.bazel"
     git -C "$REPO" add MODULE.bazel
     stub_cmd bazelisk
