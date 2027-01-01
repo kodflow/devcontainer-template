@@ -96,10 +96,17 @@ Les langages sont ajoutés via **DevContainer Features** selon vos besoins :
 ### Nouveau projet
 
 ```bash
-gh repo create mon-projet --template kodflow/devcontainer-template --public
+gh repo create mon-projet --template kodflow/devcontainer-template --public --clone
 cd mon-projet
+git push origin origin/main:refs/heads/develop   # créer la branche develop
+git switch develop
 code .
 ```
+
+Le dépôt créé suit le flux du template : les branches partent de `develop`, les
+pull requests vont vers `develop` (`gh pr create --base develop`) et `main` ne
+reçoit que des promotions de `develop`. Sans branche `develop`, le contrôle
+`post-commit` refuse toute pull request vers `main`.
 
 ### Projet existant
 

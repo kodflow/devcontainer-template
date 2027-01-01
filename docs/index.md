@@ -47,8 +47,14 @@ VS Code opens the DevContainer, which contains all the tools. Claude Code orches
     ```bash
     gh repo create my-project --template kodflow/devcontainer-template --clone
     cd my-project
+    git push origin origin/main:refs/heads/develop   # create the develop branch
+    git switch develop
     code .
     ```
+
+    Pull requests go to `develop` (`gh pr create --base develop`); `main` only
+    receives promotions of `develop`. Without a `develop` branch the
+    `post-commit` check refuses every pull request to `main`.
 
 2. **Open in the container**
     - `Ctrl+Shift+P` → `Dev Containers: Reopen in Container`
