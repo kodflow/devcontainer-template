@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "quick": ".github/workflows/quick.yml",
+  "full": ".github/workflows/ci.yml",
+  "promotion_checks": ["ci-main"],
+  "exceptions": [
+    {"rule": "continue-on-error", "job": "image", "reason": "docker-images.yml reads the previous image's file manifest best effort; a first build has none"}
+  ]
+}

@@ -1,0 +1,78 @@
+# The promotion of develop to main: the cheap checks, and the image built for both
+# platforms without publishing it, when .github/select says it changed. The
+# publications are the ones of the push to main the merge makes.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: promotion-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  promotion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: only a promotion
+        if: >-
+          github.event_name == 'pull_request'
+          && !(startsWith(github.head_ref, 'promote/')
+          && github.event.pull_request.head.repo.full_name == github.repository)
+        run: |
+          echo "::error::this pull request is not a promotion: it goes to develop"
+          exit 1
+
+  select:
+    needs: [promotion]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      jobs: ${{ steps.select.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: select
+        uses: kodflow/post-commit/select@bf1002773f229234bf6e63c816f8c1106b1b2356 # 2026-12-29
+        with:
+          table: .github/select
+
+  checks:
+    needs: [promotion]
+    uses: ./.github/workflows/checks.yml
+
+  # On a pull request docker-images.yml builds and publishes nothing. Its jobs
+  # declare packages: write, so the caller has to grant it.
+  image:
+    needs: [select]
+    if: ${{ contains(fromJSON(needs.select.outputs.jobs), 'image') }}
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/docker-images.yml
+
+  ci-main:
+    if: always()
+    needs: [promotion, select, checks, image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The image may be skipped only when the selection left it out.
+      - name: every job that was due succeeded
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          DUE: ${{ needs.select.outputs.jobs }}
+        run: |
+          jq -e --argjson due "${DUE:-null}" '
+            length > 0 and ($due | type) == "array" and (to_entries | all(
+              .value.result == "success"
+              or (.key == "image" and .value.result == "skipped" and ($due | index("image") | not))))
+          ' <<< "$NEEDS"
