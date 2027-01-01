@@ -50,7 +50,7 @@ jobs:
       github.event.repository.fork != true && (
         github.event.schedule == '0 3 * * 0' ||
         (github.event_name == 'workflow_dispatch' && github.event.inputs.rebuild_base == 'true') ||
-        (github.event_name == 'push' && contains(github.event.head_commit.message, '[base]'))
+        (github.event_name == 'push' && contains(toJSON(github.event.commits.*.message), '[base]'))
       )
     permissions:
       contents: read
