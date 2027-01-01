@@ -29,9 +29,13 @@ for dockerfile in Dockerfile Dockerfile.base; do
       rest="${rest#* }"
     done
     if [[ "$rest" == \[* ]]; then
-      rest=$(jq -r 'join(" ")' <<<"$rest") || { fail "cannot read: $line"; continue; }
+      # One element a line: a path may hold spaces.
+      parsed=$(jq -r '.[]' <<<"$rest") || { fail "cannot read: $line"; continue; }
+      sources=()
+      while IFS= read -r element; do sources+=("$element"); done <<<"$parsed"
+    else
+      read -r -a sources <<<"$rest"
     fi
-    read -r -a sources <<<"$rest"
     [ "${#sources[@]}" -ge 2 ] || { fail "cannot read: $line"; continue; }
     unset 'sources[${#sources[@]}-1]'
     for source in "${sources[@]}"; do
