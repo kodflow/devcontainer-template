@@ -21,7 +21,7 @@ on:
         type: boolean
         default: false
   repository_dispatch:
-    types: [ktn-linter-release]
+    types: [ktn-linter-release, status-line-release]
 
 # Cancel in-progress runs when a new run is triggered
 concurrency:
@@ -247,7 +247,11 @@ jobs:
         if: steps.base-check.outputs.available == 'true'
         id: cachebust
         run: |
-          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ github.event_name }}" = "repository_dispatch" ]; then
+          # A dispatch follows a release that may be newer than today's daily
+          # build: the date alone would give back its cached layers.
+          if [ "${{ github.event_name }}" = "repository_dispatch" ]; then
+            echo "value=$(date +'%Y-%m-%d')-${{ github.run_id }}" >> $GITHUB_OUTPUT
+          elif [ "${{ github.event_name }}" = "schedule" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "value=$(date +'%Y-%m-%d')" >> $GITHUB_OUTPUT
           else
             echo "value=stable" >> $GITHUB_OUTPUT
