@@ -20,13 +20,19 @@ staged=' features/ image-template-version.json image-template-files.json '
 for dockerfile in Dockerfile Dockerfile.base; do
   hadolint --failure-threshold error "$dockerfile" || fail "hadolint refuses $dockerfile"
 
-  # COPY [--option=…] <source>… <destination>, on one line, as these files write them.
-  while read -r -a words; do
-    sources=()
-    for word in "${words[@]:1}"; do
-      case "$word" in --from=*) continue 2 ;; --*) ;; *) sources+=("$word") ;; esac
+  # COPY [--option=…] <source>… <destination>, or ["<source>", …, "<destination>"],
+  # on one line. A copy from another stage reads nothing of this folder.
+  while read -r line; do
+    rest="${line#COPY }"
+    while [[ "$rest" == --* ]]; do
+      case "$rest" in --from=*) continue 2 ;; esac
+      rest="${rest#* }"
     done
-    [ "${#sources[@]}" -ge 2 ] || { fail "cannot read: ${words[*]}"; continue; }
+    if [[ "$rest" == \[* ]]; then
+      rest=$(jq -r 'join(" ")' <<<"$rest") || { fail "cannot read: $line"; continue; }
+    fi
+    read -r -a sources <<<"$rest"
+    [ "${#sources[@]}" -ge 2 ] || { fail "cannot read: $line"; continue; }
     unset 'sources[${#sources[@]}-1]'
     for source in "${sources[@]}"; do
       case "$staged" in *" $source "*) continue ;; esac

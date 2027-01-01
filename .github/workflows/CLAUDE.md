@@ -7,7 +7,9 @@ CI/CD automation for the devcontainer template.
 
 Pull requests go to `develop`; `main` only receives promotions of it
 (`scripts/promote.sh` of `kodflow/post-commit`). A push to a ready pull request
-starts nothing: mark it draft, then ready again.
+to `develop` starts nothing: mark it draft, then ready again. A promotion is not
+corrected in place: fix `develop` and run `promote.sh` again, which takes the new
+tip.
 
 ## Workflows
 
