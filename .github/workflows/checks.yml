@@ -1,16 +1,43 @@
-name: Feature Version Gate
+# The cheap checks, read and not built: the tests, the feature version gate and
+# the image's files. quick.yml calls it on pull requests to develop, ci.yml on a
+# promotion.
+name: checks
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - ".devcontainer/features/**"
+  workflow_call:
+
+permissions:
+  contents: read
 
 jobs:
-  check-version-bumps:
+  test:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install jq
+        run: command -v jq || sudo apt-get update -qq && sudo apt-get install -y -qq jq
+
+      - name: Setup Bats
+        id: setup-bats
+        uses: bats-core/bats-action@77d6fb60505b4d0d1d73e48bd035b55074bbfb43 # 4.0.0
+        env:
+          # Avoid 403 from GitHub API anonymous rate limit when the action
+          # resolves the latest bats release (curl path inside the action).
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run tests
+        env:
+          BATS_LIB_PATH: ${{ steps.setup-bats.outputs.lib-path }}
+          TERM: xterm
+        run: bats tests/**/*.bats
+
+  # A published feature is only republished under a new version: compared with
+  # main, which holds what is published.
+  version-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -83,3 +110,23 @@ jobs:
 
           echo
           echo "Feature Version Gate PASSED."
+
+  image-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install hadolint
+        env:
+          VERSION: v2.20.0
+          SHA256: dd80566ef40c34262073b2a01cef83e1d7c7aabafcc389723cc8e2d8a1688c3a
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/bin/hadolint" \
+            "https://github.com/hadolint/hadolint/releases/download/$VERSION/hadolint-linux-x86_64"
+          echo "$SHA256  $RUNNER_TEMP/bin/hadolint" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/bin/hadolint"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - run: bash .github/scripts/check-image.sh

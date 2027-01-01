@@ -1,0 +1,5 @@
+# Which jobs of ci.yml a promotion reaches. A path no line names runs everything.
+# job   patterns
+image   .devcontainer/images/** .devcontainer/features/** .devcontainer/scripts/build-features-manifest.py .github/workflows/docker-images.yml .github/workflows/ci.yml .github/select
+# Nothing of these enters the image.
+other   docs/** tests/** /*.md .githooks/** .devcontainer/hooks/** .devcontainer/tests/** .devcontainer/install.sh .github/CLAUDE.md .github/workflows/CLAUDE.md
